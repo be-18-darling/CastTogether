@@ -1,0 +1,24 @@
+# Проєкт Xcode генерується з цього файлу: brew install xcodegen && xcodegen
+name: TogetherCast
+options:
+  bundleIdPrefix: com.togethercast
+  deploymentTarget: { iOS: "16.0" }
+packages:
+  WebRTC:
+    url: https://github.com/stasel/WebRTC.git
+    branch: latest   # для релізу зафіксуйте конкретну версію
+targets:
+  TogetherCast:
+    type: application
+    platform: iOS
+    sources: [TogetherCast]
+    dependencies: [{ package: WebRTC }]
+    settings: { PRODUCT_BUNDLE_IDENTIFIER: com.togethercast.app, SWIFT_VERSION: "5.0", TARGETED_DEVICE_FAMILY: "1,2" }
+    info:
+      path: TogetherCast/Info.plist
+      properties:
+        CFBundleDisplayName: TogetherCast
+        UILaunchScreen: {}
+        NSCameraUsageDescription: Камера потрібна, щоб показувати відео друзям у кімнаті.
+        NSLocalNetworkUsageDescription: Доступ до локальної мережі потрібен, щоб підключатися до кімнати друга.
+        NSAppTransportSecurity: { NSAllowsLocalNetworking: true }

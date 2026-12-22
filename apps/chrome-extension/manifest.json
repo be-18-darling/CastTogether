@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "TogetherCast",
+  "version": "0.1.0",
+  "description": "Синхронний перегляд відео разом із друзями.",
+  "minimum_chrome_version": "116",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAhT4UmjKQjVpC3Yh1piIpPSwSv9XvrbFvBTgsyRDIPL16w5oW6Dzpi2mNo1jn/yGaUVvxU7Pc3SI8PAHD83X3zzex1/+t5vgAXottu1t04ygk7hgf2kCnQ+uNmpMbE5mN2OS5wMKs1pHg4lsce/rFWs62JpiEv/Pq47f1jH84iUBqF0XUUEuHppRPl5XLZD3P5mfBd9yAyqum7rNJyei1ibEhH4FtPyZMrq/Iu6ZrRYZE83+8PF/P+1wo3qftVEFodjCOg9tmfMJCc5pNa8s905gih91WX/OqnKemyVPC4P1TrK4OE89CpyN2KKiTLzUAkk027d/83dH7MZkOjYK6nwIDAQAB",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "nativeMessaging"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  }
+}

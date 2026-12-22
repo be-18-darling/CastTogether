@@ -1,0 +1,7 @@
+# HTTPS і WSS з автоматичним сертифікатом. DOMAIN береться із .env
+{$DOMAIN} {
+	handle_path /api/* {
+		reverse_proxy accounts:8790
+	}
+	reverse_proxy signaling:8787
+}

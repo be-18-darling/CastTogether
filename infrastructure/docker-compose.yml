@@ -1,0 +1,38 @@
+# Запуск: cp .env.example .env (заповніть) && docker compose --env-file .env up -d --build
+services:
+  signaling:
+    build: { context: .., dockerfile: infrastructure/docker/Dockerfile }
+    restart: unless-stopped
+    environment:
+      HOST: 0.0.0.0
+      ACCOUNT_SECRET: ${ACCOUNT_SECRET:?задайте ACCOUNT_SECRET}
+      TURN_URL: ${TURN_URL:-}
+      TURN_SECRET: ${TURN_SECRET:?задайте TURN_SECRET}
+      STUN_URL: ${STUN_URL:-}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-}
+    expose: ["8787"]
+  accounts:
+    build: { context: .., dockerfile: infrastructure/docker/Dockerfile }
+    restart: unless-stopped
+    command: ["node", "services/account-service/index.js"]
+    environment:
+      HOST: 0.0.0.0
+      ACCOUNT_SECRET: ${ACCOUNT_SECRET:?задайте ACCOUNT_SECRET}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:?задайте ADMIN_TOKEN}
+      DATA_FILE: /data/accounts.json
+    volumes: ["accounts:/data"]
+    expose: ["8790"]
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment: { DOMAIN: "${DOMAIN:?задайте DOMAIN}" }
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy_data:/data"]
+    depends_on: [signaling, accounts]
+  coturn:
+    image: coturn/coturn:latest   # для продакшену зафіксуйте конкретну версію
+    network_mode: host
+    restart: unless-stopped
+    command: ["-c", "/etc/coturn/turnserver.conf", "--static-auth-secret=${TURN_SECRET}", "--realm=${DOMAIN}"]
+    volumes: ["./coturn/turnserver.conf:/etc/coturn/turnserver.conf:ro"]
+volumes: { accounts: {}, caddy_data: {} }
