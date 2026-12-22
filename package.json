@@ -1,0 +1,3 @@
+{"name":"togethercast","version":"0.16.0","private":true,"type":"module",
+"scripts":{"start":"node services/signaling-server/server.js","e2e":"npm --prefix tests/e2e install && npm --prefix tests/e2e test","accounts":"node services/account-service/index.js","lan":"node services/signaling-server/server.js --lan","test":"node --test"},
+"dependencies":{"ws":"^8.18.0"},"engines":{"node":">=20"}}
