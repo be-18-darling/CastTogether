@@ -10,7 +10,7 @@ import { createServer } from '../../services/signaling-server/server.js';
 const ip = execFileSync('hostname', ['-I']).toString().trim().split(' ')[0];
 let log = '';
 const turn = spawn('turnserver', ['-c', new URL('../../infrastructure/coturn/turnserver.conf', import.meta.url).pathname, '--use-auth-secret', '--static-auth-secret=turn-secret', '--realm=tc.test', `--listening-ip=${ip}`, `--relay-ip=${ip}`,
-  '--listening-port=3478', '--no-tls', '--no-dtls', '--no-cli', '--min-port=50000', '--max-port=50200', '--log-file=stdout', '--simple-log', '-v']);
+  '--listening-port=3478', `--allowed-peer-ip=${ip}`, '--no-tls', '--no-dtls', '--no-cli', '--min-port=50000', '--max-port=50200', '--log-file=stdout', '--simple-log', '-v']);
 turn.stdout.on('data', (d) => { log += d; }); turn.stderr.on('data', (d) => { log += d; });
 await sleep(1500);
 const app = createServer({ stun: `stun:${ip}:3478`, turnUrl: `turn:${ip}:3478`, turnSecret: 'turn-secret' });

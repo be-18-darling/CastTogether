@@ -1,0 +1,395 @@
+<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TogetherCast</title>
+<style>
+:root{color-scheme:light;--bg:#fafafa;--card:#fff;--line:#e6e6e8;--text:#0f1014;--muted:#737373;--soft:#f1f2f4;--blue:#4a5df9;--grad:linear-gradient(45deg,#feda75,#fa7e1e 30%,#d62976 60%,#962fbf)}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,"Segoe UI Variable Text","Segoe UI",Roboto,sans-serif}
+header{display:flex;align-items:center;gap:16px;padding:12px 20px;background:var(--card);border-bottom:1px solid var(--line)}h1{font-size:19px;margin:0;letter-spacing:-.02em}h1::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;border-radius:5px;background:var(--grad)}
+#status{margin:0 0 0 auto;padding:6px 14px;background:var(--soft);border-radius:99px;font-size:13px}#status:empty{display:none}
+input:not([type=checkbox],[type=range]),select,button{font:inherit;min-height:40px;max-width:100%;border-radius:12px;border:1px solid transparent;background:var(--soft);color:var(--text);padding:8px 14px}
+input:not([type=checkbox],[type=range]){flex:1;min-width:0}button{cursor:pointer;font-weight:600}button:hover{filter:brightness(.96)}button:disabled{opacity:.4}button.main{background:var(--blue);color:#fff}:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.card,#acct{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0}summary{cursor:pointer;font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.card>.row:first-child{margin-top:0}.card>.row:last-child{margin-bottom:0}
+#lobby,#acct{width:min(420px,calc(100% - 24px));margin:16px auto}#lobby{margin-top:8vh;padding:28px;display:flex;flex-direction:column;gap:10px;text-align:center}#lobby h2{margin:0;font-size:24px;letter-spacing:-.03em}#lobby p{margin:0 0 8px;color:var(--muted)}#lobby input:not([type=checkbox]){flex:none;width:100%}#lobby hr{width:100%;border:0;border-top:1px solid var(--line)}#lobby label{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start;max-width:1600px;margin:auto;padding:16px}
+aside{position:sticky;top:16px;display:flex;flex-direction:column;height:calc(100vh - 32px)}aside.card{margin:0}aside h2{font-size:16px;margin:0 0 8px}
+#people{margin:0 0 8px;padding-bottom:10px;border-bottom:1px solid var(--line);color:var(--muted)}#people span{display:inline-block;color:var(--text);background:var(--soft);border-radius:99px;padding:3px 10px;margin:3px}#people button{min-height:28px;padding:2px 10px;font-size:12px;margin:2px}
+#log{flex:1;overflow:auto;overflow-wrap:anywhere}#log div{margin:0 0 8px}#chat{margin:8px 0 0;flex-wrap:nowrap}#chat input{border-radius:99px}
+#stage{position:relative;aspect-ratio:16/9;width:100%;max-height:80vh;background:#000;border-radius:18px;overflow:hidden}#stage video,#ytBox,#ytBox iframe{position:absolute;inset:0;width:100%;height:100%}#shield{position:absolute;inset:0}#unmute{position:absolute;top:12px;left:12px}
+#bar{position:absolute;inset:auto 0 0;display:flex;align-items:center;gap:4px;padding:32px 10px 8px;color:#fff;background:linear-gradient(#0000,#000b);transition:opacity .2s}#bar button{background:none;color:#fff;padding:6px 9px}#seek{flex:1;min-width:40px}#vol{width:80px}#bar input{accent-color:#fff}#live{background:var(--grad);border-radius:8px;padding:2px 10px;font-weight:700;font-size:12px}.spacer{flex:1}#stage.idle #bar{opacity:0;pointer-events:none}#stage.idle{cursor:none}
+#queue{margin:0;padding-left:20px;overflow-wrap:anywhere}#link{color:var(--muted);font-size:12px;overflow-wrap:anywhere;flex:1 1 200px}pre{white-space:pre-wrap;color:var(--muted);font-size:12px}
+.theater header,.theater #acct{display:none}.theater .grid{max-width:none;padding:8px;gap:8px}.theater #stage{height:calc(100vh - 16px);max-height:none;aspect-ratio:auto}.theater aside{top:8px;height:calc(100vh - 16px)}
+@media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr);padding:8px}aside{position:static;height:440px}#vol,#time{display:none}.theater #stage{height:auto;aspect-ratio:16/9}}
+</style>
+<header><h1>TogetherCast</h1><p id="status" role="status"></p></header>
+<div id="lobby" class="card"><h2>Дивіться разом</h2><p>Створіть кімнату або увійдіть за запрошенням</p><input id="name" placeholder="Ваше ім’я" maxlength="32"><button class="main" id="create">Створити кімнату</button><hr><input id="invite" placeholder="Запрошення КОД.токен"><button id="join">Приєднатися</button><label><input type="checkbox" id="relay"> Лише TURN (сховати мій IP)</label></div>
+<details id="acct"><summary>Акаунт і тариф</summary><div class="row"><input id="aurl" aria-label="Адреса сервісу акаунтів"><input id="email" type="email" autocomplete="username" placeholder="Email"><input id="pass" type="password" autocomplete="current-password" placeholder="Пароль (від 8 символів)"><button id="login">Увійти</button><button id="reg">Зареєструватися</button><output id="aout"></output></div></details>
+<div id="room" class="grid" hidden><main>
+<div id="stage" tabindex="0"><div id="ytBox" hidden><div id="yt"></div></div><video id="movie" playsinline></video><video id="screen" autoplay playsinline hidden></video><div id="shield"></div>
+<button id="unmute" class="main" hidden>Увімкнути звук</button><div id="bar"><button id="pp" aria-label="Пуск або пауза">⏯</button><button id="snd" aria-label="Звук">🔊</button><input id="vol" type="range" min="0" max="1" step="0.05" value="1" aria-label="Гучність"><span id="live" hidden>LIVE</span><input id="seek" type="range" min="0" step="1" value="0" aria-label="Перемотка"><span id="time"></span><span class="spacer"></span><button id="pip" title="Мініплеєр">⧉</button><button id="theater" title="Театральний режим (T)">▭</button><button id="full" title="На весь екран (F)">⛶</button></div></div>
+<div id="hostTools" class="card"><div class="row"><input id="url" placeholder="YouTube, MP4, WebM або HLS (.m3u8)"><button class="main" id="load">Відкрити відео</button></div><div class="row"><button class="main" id="share">Транслювати екран</button><button id="cam">Камера</button><select id="camSel" aria-label="Камера"><option value="">Камера: типова</option></select><select id="qual" aria-label="Якість"><option value="auto">Якість: авто</option></select><select id="codec" aria-label="Кодек"><option value="auto">Кодек: авто</option><option value="av1">AV1</option><option value="vp9">VP9</option><option value="h264">H.264</option></select></div></div>
+<div class="card"><div class="row"><button class="main" id="copy">Копіювати запрошення</button><output id="link"></output></div><div class="row"><button id="voice">Увімкнути голос</button><select id="micSel" aria-label="Мікрофон"><option value="">Мікрофон: типовий</option></select><button id="mute" hidden>Вимкнути мікрофон</button><output id="voiceInfo"></output></div><div id="voiceBox" hidden></div></div>
+<details id="queueBox" class="card" open><summary>Черга відео</summary><div class="row"><input id="qurl" placeholder="Посилання на відео"><button id="qadd">Додати</button><button id="qnext">Наступне</button></div><ol id="queue"></ol></details>
+<details class="card"><summary>Статистика трансляції</summary><pre id="stats"></pre></details></main>
+<aside class="card"><h2>Чат</h2><p id="people"></p><div id="log"></div><form id="chat" class="row"><input id="text" placeholder="Повідомлення" maxlength="1000"><button class="main">Надіслати</button></form></aside></div>
+<script type="module">
+import { LEVELS, allowedMax, capLevel, createQuality } from '/quality.js';
+const $ = (id) => document.getElementById(id);
+const ERRORS = { bad_invite: 'Запрошення недійсне.', room_full: 'Кімната заповнена (до 5 учасників).' };
+let rtc = { iceServers: [] };
+const pcs = new Map();
+let auth, limit = capLevel(720, 30), ctl = [], qItems = [], voiceOk = false, inVoice = false, mic = null;
+let ws, me, host, stream, roster = [], invite = location.hash.slice(1);
+const isHost = () => me && me === host;
+const out = (m) => ws.send(JSON.stringify(m));
+const say = (t) => ($('status').textContent = t);
+$('invite').value = invite;
+ 
+function connect(first) {
+  if (!$('name').value.trim()) return say('Введіть ім’я.');
+  ws?.close();
+  ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
+  ws.onopen = () => out({ ...first, name: $('name').value.trim() });
+  ws.onmessage = (e) => handle(JSON.parse(e.data));
+  const socket = ws;
+  ws.onclose = () => { if (socket !== ws) return; drop(); stopShare(); voiceOff(); me = null; $('room').hidden = true; $('lobby').hidden = false; say('З’єднання закрито. Приєднайтеся знову.'); };
+}
+$('create').onclick = () => connect({ type: 'create', ...(auth && { auth }) });
+$('join').onclick = () => {
+  const [code, token] = $('invite').value.split('#').pop().trim().split('.');
+  if (!code || !token) return say('Вставте запрошення повністю.');
+  connect({ type: 'join', code, token });
+};
+ 
+function handle(m) {
+  if (m.type === 'error') return say(ERRORS[m.error] || 'Помилка: ' + m.error);
+  if (m.type === 'joined') {
+    rtc = { iceServers: m.ice, iceTransportPolicy: $('relay').checked ? 'relay' : 'all' };
+    if ($('relay').checked && !m.ice.some((s) => String(s.urls).startsWith('turn'))) say('На сервері не налаштований TURN: з’єднання не буде встановлено.'); limit = capLevel(m.limits.maxHeight, m.limits.maxFps); voiceOk = !!m.limits.voice; [...$('qual').options].forEach((o) => (o.disabled = +o.value > limit)); me = m.id; invite = `${m.code}.${m.token}`;
+    const base = m.lan[0] && ['localhost', '127.0.0.1'].includes(location.hostname) ? `http://${m.lan[0]}:${location.port}` : location.origin;
+    $('link').textContent = `${base}/#${invite}`;
+    $('lobby').hidden = true; $('room').hidden = false; say('Кімната ' + m.code);
+    if (m.state) apply(m.state);
+  }
+  if (m.type === 'roster') {
+    if (host !== m.host) { drop(); stopShare(); }
+    roster = m.peers.map((p) => p.id); host = m.host; $('hostTools').hidden = !isHost();
+    ctl = m.controllers || []; renderPeople(m.peers); renderQueue(qItems);
+    for (const [id, pc] of pcs) if (!m.peers.some((p) => p.id === id)) { pc.close(); pcs.delete(id); }
+    for (const id of new Set([...vlinks.keys(), ...vpeers])) if (!m.peers.some((p) => p.id === id)) { vlinks.get(id)?.pc.close(); vlinks.delete(id); vpeers.delete(id); renderVoice(); }
+    if (stream) m.peers.forEach((p) => p.id !== me && !pcs.has(p.id) && offerTo(p.id));
+  }
+  if (m.type === 'chat') { const d = document.createElement('div'); const who = document.createElement('b'); who.textContent = m.from + ' '; d.append(who, m.text); $('log').append(d); $('log').scrollTop = 1e9; }
+  if (m.type === 'sync') apply(m);
+  if (m.type === 'queue') { qItems = m.items; renderQueue(qItems); }
+  if (m.type === 'kicked') say('Вас вилучили з кімнати.');
+  if (m.type === 'signal') signal(m.from, m.data).catch((e) => say('Помилка з’єднання: ' + e.message));
+}
+ 
+function peer(id) {
+  const pc = new RTCPeerConnection(rtc);
+  pcs.set(id, pc);
+  pc.onicecandidate = (e) => e.candidate && out({ type: 'signal', to: id, data: { candidate: e.candidate } });
+  pc.ontrack = (e) => { const v = $('screen'); v.srcObject = e.streams[0]; v.hidden = false; v.muted = false; movie.pause(); autoplay(v); };
+  pc.onconnectionstatechange = () => {
+    if (pc.connectionState === 'failed') { say('Пряме з’єднання не вдалося, пробую ще раз.'); if (isHost()) pc.restartIce(); }
+  };
+  return pc;
+}
+function offerTo(id) {
+  const pc = peer(id);
+  pc.onnegotiationneeded = async () => {
+    await pc.setLocalDescription();
+    out({ type: 'signal', to: id, data: { description: pc.localDescription } });
+  };
+  stream.getTracks().forEach((t) => pc.addTrack(t, stream));
+  engines.set(id, createQuality({ start: 3 }));
+  const want = $('codec').value;
+  if (want !== 'auto' && window.RTCRtpReceiver?.getCapabilities) {
+    const caps = RTCRtpReceiver.getCapabilities('video').codecs;
+    const pick = caps.filter((c) => c.mimeType.toLowerCase() === 'video/' + want);
+    pc.getTransceivers().forEach((t) => t.sender.track?.kind === 'video' && t.setCodecPreferences?.([...pick, ...caps.filter((c) => !pick.includes(c))]));
+  }
+}
+async function signal(from, { description, candidate, stop, voice, join, reply, leave }) {
+  if (voice) return voiceSignal(from, { description, candidate, join, reply, leave });
+  if (stop) return drop();
+  const pc = pcs.get(from) || (from === host ? peer(from) : null);
+  if (!pc) return;
+  if (candidate) return pc.addIceCandidate(candidate);
+  await pc.setRemoteDescription(description);
+  if (description.type === 'offer') {
+    await pc.setLocalDescription();
+    out({ type: 'signal', to: from, data: { description: pc.localDescription } });
+  }
+}
+function drop() { pcs.forEach((pc) => pc.close()); pcs.clear(); engines.clear(); last.clear(); $('screen').srcObject = null; $('screen').hidden = true; }
+function stopShare() {
+  if (!stream) return;
+  stream.getTracks().forEach((t) => t.stop()); stream = null;
+  if (isHost()) pcs.forEach((_, to) => out({ type: 'signal', to, data: { stop: true } }));
+  drop(); $('share').textContent = 'Транслювати екран'; $('cam').textContent = 'Камера';
+}
+async function beginShare(camera) {
+  if (!navigator.mediaDevices?.getDisplayMedia) return say('Трансляція екрана працює в комп’ютерному браузері через localhost або HTTPS.');
+  try {
+    stream = camera
+      ? await navigator.mediaDevices.getUserMedia({ video: { ...wanted(), ...($('camSel').value && { deviceId: { exact: $('camSel').value } }) } })
+      : await navigator.mediaDevices.getDisplayMedia({ video: wanted(), audio: !noAudio && { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, systemAudio: 'include' });
+    if (camera) listDevices().catch(() => {});
+  }
+  catch (e) {
+    if (!camera && !noAudio && e.name === 'NotReadableError') { noAudio = true; return say('Система не віддала звук. Натисніть «Транслювати» ще раз (без звуку) або оберіть вкладку браузера зі звуком.'); }
+    return say('Трансляцію не розпочато: ' + e.name);
+  }
+  noAudio = false;
+  if (!camera && !stream.getAudioTracks().length) say('Трансляція без звуку. Для звуку оберіть вкладку й увімкніть «Поділитися звуком».');
+  stream.getVideoTracks()[0].onended = stopShare;
+  $('screen').srcObject = stream; $('screen').muted = true; $('screen').hidden = false;
+  $('share').textContent = $('cam').textContent = 'Зупинити трансляцію';
+  [...pcs.keys()].forEach((id) => { pcs.get(id).close(); pcs.delete(id); });
+  out({ type: 'chat', text: camera ? 'Почав трансляцію камери' : 'Почав трансляцію екрана' });
+  roster.forEach((id) => id !== me && offerTo(id));
+}
+$('share').onclick = () => (stream ? stopShare() : beginShare(false));
+$('cam').onclick = () => (stream ? stopShare() : beginShare(true));
+ 
+const vid = $('movie');
+let url = '', yt = null, ytOn = false, hls = null, loading, noAudio = false;
+const canControl = () => isHost() || ctl.includes(me);
+let mute = 0;
+const movie = {
+  get paused() { return ytOn ? yt?.getPlayerState?.() !== 1 : vid.paused; },
+  get currentTime() { return ytOn ? yt?.getCurrentTime?.() || 0 : vid.currentTime; },
+  set currentTime(t) { ytOn ? yt?.seekTo?.(t, true) : (vid.currentTime = t); },
+  get duration() { return (ytOn ? yt?.getDuration?.() : vid.duration) || 0; },
+  get playbackRate() { return ytOn ? yt?.getPlaybackRate?.() || 1 : vid.playbackRate; },
+  set playbackRate(r) { ytOn ? yt?.setPlaybackRate?.(r) : (vid.playbackRate = r); },
+  get muted() { return ytOn ? !!yt?.isMuted?.() : vid.muted; },
+  set muted(m) { ytOn ? yt?.[m ? 'mute' : 'unMute']?.() : (vid.muted = m); },
+  set volume(v) { vid.volume = v; yt?.setVolume?.(v * 100); },
+  play() { if (!ytOn) return vid.play(); yt?.playVideo?.(); return Promise.resolve(); },
+  pause() { ytOn ? yt?.pauseVideo?.() : vid.pause(); },
+};
+const autoplay = (v) => v.play().catch((e) => { if (e.name !== 'NotAllowedError') return; v.muted = true; v.play()?.catch(() => {}); $('unmute').hidden = false; });
+const sync = () => canControl() && url && Date.now() > mute && out({ type: 'sync', url, playing: !movie.paused, time: movie.currentTime, rate: movie.playbackRate });
+['play', 'pause', 'seeked', 'ratechange'].forEach((n) => vid.addEventListener(n, () => !ytOn && sync()));
+vid.onerror = () => url && !ytOn && say('Браузер не може відтворити це посилання. Потрібен YouTube або прямий файл MP4/WebM/HLS.');
+setInterval(() => !movie.paused && sync(), 3000);
+const script = (src) => new Promise((res, rej) => document.head.append(Object.assign(document.createElement('script'), { src, onload: res, onerror: rej })));
+async function loadSource(u) {
+  const id = u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})/)?.[1];
+  hls?.destroy(); hls = null; yt?.pauseVideo?.(); vid.pause(); vid.removeAttribute('src');
+  ytOn = !!id; $('ytBox').hidden = !id; vid.hidden = !!id;
+  if (id) {
+    if (yt) return yt.cueVideoById(id);
+    await new Promise((res, rej) => { window.onYouTubeIframeAPIReady = res; script('https://www.youtube.com/iframe_api').catch(rej); });
+    await new Promise((res) => { const p = new YT.Player('yt', { videoId: id, playerVars: { controls: 0, playsinline: 1, rel: 0 }, events: { onReady: () => { yt = p; res(); }, onStateChange: () => sync(), onError: () => say('YouTube не дозволяє вбудувати це відео.') } }); });
+  } else if (/\.m3u8(\?|$)/i.test(u)) {
+    await script('https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js');
+    if (Hls.isSupported()) { hls = new Hls(); hls.loadSource(u); hls.attachMedia(vid); } else vid.src = u;
+  } else vid.src = u;
+}
+const open = (u) => (loading = loadSource((url = u)).catch(() => say('Не вдалося завантажити плеєр.')));
+$('load').onclick = async () => { const u = $('url').value.trim(); if (!/^https?:\/\//i.test(u)) return say('Посилання має починатися з http або https.'); await open(u); autoplay(movie); sync(); };
+async function apply(s) {
+  mute = Date.now() + 800; // події від команди інших не повертаємо назад
+  if (url !== s.url) open(s.url);
+  await loading;
+  if (!url) return;
+  mute = Date.now() + 800;
+  movie.playbackRate = s.rate;
+  if (Math.abs(movie.currentTime - s.time) > 0.7) movie.currentTime = s.time;
+  if (!s.playing) movie.pause();
+  else if (movie.paused) autoplay(movie);
+}
+
+const stage = $('stage'), live = () => !$('screen').hidden, active = () => (live() ? $('screen') : movie);
+const toggle = () => { const v = active(); if (live()) return v.paused ? v.play() : v.pause(); if (!canControl()) return; v.paused ? autoplay(v) : v.pause(); setTimeout(sync, 200); };
+const sound = () => { active().muted = !active().muted; $('unmute').hidden = true; };
+const full = () => (document.fullscreenElement ? document.exitFullscreen() : stage.requestFullscreen?.());
+const theater = () => document.body.classList.toggle('theater');
+$('pp').onclick = $('shield').onclick = toggle; $('snd').onclick = sound; $('full').onclick = $('shield').ondblclick = full; $('theater').onclick = theater;
+$('unmute').onclick = () => { active().muted = false; active().play(); $('unmute').hidden = true; };
+$('vol').oninput = (e) => { const v = active(); v.volume = +e.target.value; v.muted = false; };
+$('seek').onchange = (e) => { movie.currentTime = +e.target.value; setTimeout(sync, 200); };
+$('pip').onclick = () => (document.pictureInPictureElement ? document.exitPictureInPicture() : (live() ? $('screen') : vid).requestPictureInPicture?.().catch(() => say('Мініплеєр тут недоступний.')));
+let idle;
+const wake = () => { stage.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => !active().paused && stage.classList.add('idle'), 2500); };
+stage.onpointermove = stage.onpointerdown = stage.onfocusin = wake;
+document.addEventListener('keydown', (e) => {
+  if (/INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName) || $('room').hidden || e.ctrlKey || e.metaKey) return;
+  const f = { Space: toggle, KeyK: toggle, KeyM: sound, KeyF: full, KeyT: theater }[e.code];
+  if (f) { e.preventDefault(); f(); wake(); }
+});
+const clock = (t) => new Date(t * 1000).toISOString().slice(11, 19);
+setInterval(() => {
+  const on = live(), d = on ? 0 : movie.duration;
+  $('live').hidden = !on; $('seek').hidden = on || !d; $('seek').disabled = !canControl(); $('pp').disabled = !on && !canControl();
+  $('seek').max = d; if (document.activeElement !== $('seek')) $('seek').value = movie.currentTime;
+  $('time').textContent = d ? `${clock(movie.currentTime)} / ${clock(d)}` : '';
+  $('snd').textContent = active().muted ? '🔇' : '🔊';
+}, 500);
+$('chat').onsubmit = (e) => { e.preventDefault(); const text = $('text').value.trim(); if (text) out({ type: 'chat', text }); $('text').value = ''; };
+$('copy').onclick = () => navigator.clipboard?.writeText($('link').textContent).then(() => say('Запрошення скопійовано.'));
+ 
+const engines = new Map(), last = new Map();
+const names = LEVELS.map((l) => `${l.h}p${l.fps}`);
+names.forEach((n, i) => $('qual').add(new Option(n, i)));
+function wanted() {
+  const v = $('qual').value, l = LEVELS[Math.min(v === 'auto' ? 3 : +v, limit)];
+  return { width: { ideal: Math.round((l.h * 16) / 9) }, height: { ideal: l.h }, frameRate: { ideal: l.fps, max: l.fps } };
+}
+$('qual').onchange = async () => { await stream?.getVideoTracks()[0].applyConstraints(wanted()).catch(() => {}); monitor(); };
+async function applyLevel(pc, lv, srcH) {
+  const s = pc.getSenders().find((x) => x.track?.kind === 'video');
+  if (!s) return;
+  const p = s.getParameters();
+  if (!p.encodings?.length) p.encodings = [{}];
+  Object.assign(p.encodings[0], { maxBitrate: lv.kbps * 1000, maxFramerate: lv.fps, scaleResolutionDownBy: Math.max(1, srcH / lv.h) });
+  p.degradationPreference = lv.fps > 30 ? 'maintain-framerate' : 'maintain-resolution';
+  await s.setParameters(p);
+}
+async function monitor() {
+  if (!stream) { $('stats').textContent = ''; return; }
+  const srcH = stream.getVideoTracks()[0].getSettings().height || 1080;
+  const rows = [];
+  for (const [id, pc] of pcs) {
+    const eng = engines.get(id);
+    if (!eng || pc.connectionState !== 'connected') continue;
+    const r = [...(await pc.getStats()).values()];
+    const o = r.find((x) => x.type === 'outbound-rtp' && x.kind === 'video');
+    if (!o) continue;
+    const ri = r.find((x) => x.type === 'remote-inbound-rtp' && x.kind === 'video');
+    const prev = last.get(id); last.set(id, { b: o.bytesSent, t: o.timestamp });
+    const kbps = prev ? Math.round(((o.bytesSent - prev.b) * 8) / (o.timestamp - prev.t)) : 0;
+    const tr = r.find((x) => x.type === 'transport');
+    const pair = r.find((x) => x.id === tr?.selectedCandidatePairId) || r.find((x) => x.type === 'candidate-pair' && x.nominated && x.state === 'succeeded');
+    const via = r.find((x) => x.id === pair?.localCandidateId)?.candidateType === 'relay' ? 'TURN' : 'P2P';
+    const codec = r.find((x) => x.id === o.codecId)?.mimeType?.replace('video/', '') || '?';
+    const rtt = (ri?.roundTripTime || 0) * 1000, loss = ri?.fractionLost || 0;
+    const auto = $('qual').value === 'auto';
+    const cap = Math.min(allowedMax(Math.ceil(srcH * 1.1)), limit);
+    const lv = auto ? eng.update({ loss, rtt }, cap) : Math.min(Number($('qual').value), limit);
+    try { await applyLevel(pc, LEVELS[lv], srcH); } catch { /* параметри доступні після узгодження */ }
+    rows.push(`#${id} ${names[lv]} ${auto ? 'авто' : 'вручну'} | ${o.frameWidth ?? 0}×${o.frameHeight ?? 0} ${Math.round(o.framesPerSecond || 0)} к/с ${kbps} кбіт/с ${codec} | RTT ${Math.round(rtt)} мс, втрати ${(loss * 100).toFixed(1)}% | ${via}`);
+  }
+  $('stats').textContent = rows.join('\n');
+}
+setInterval(() => monitor().catch(() => {}), 2000);
+ 
+$('aurl').value = location.port ? `${location.protocol}//${location.hostname}:8790` : `${location.origin}/api`;
+async function account(path, body) {
+  try {
+    const r = await fetch($('aurl').value.replace(/\/$/, '') + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json();
+    if (!r.ok) return say('Акаунт: ' + (j.error || r.status));
+    auth = j.token; $('aout').textContent = `${j.user.name}: тариф ${j.user.tier}`;
+  } catch { say('Сервіс акаунтів недоступний.'); }
+}
+$('login').onclick = () => account('/login', { email: $('email').value, password: $('pass').value });
+$('reg').onclick = () => account('/register', { email: $('email').value, password: $('pass').value, name: $('name').value.trim() || 'Гість' });
+ 
+function renderPeople(peers) {
+  peers.forEach((p) => peerNames.set(p.id, p.name));
+  const box = $('people'); box.replaceChildren(document.createTextNode('У кімнаті: '));
+  peers.forEach((p) => {
+    const s = document.createElement('span');
+    s.textContent = p.name + (p.id === host ? ' (хост)' : ctl.includes(p.id) ? ' (керує)' : '') + ' '; box.append(s);
+    if (isHost() && p.id !== me) {
+      const g = document.createElement('button'), k = document.createElement('button');
+      g.textContent = ctl.includes(p.id) ? 'Забрати керування' : 'Дати керування'; g.onclick = () => out({ type: 'grant', to: p.id, allow: !ctl.includes(p.id) });
+      k.textContent = 'Вилучити'; k.onclick = () => out({ type: 'kick', to: p.id });
+      box.append(g, k, document.createElement('br'));
+    }
+  });
+}
+function renderQueue(items) {
+  $('queue').replaceChildren(...items.map((it, i) => {
+    const li = document.createElement('li'); li.textContent = `${it.url} (${it.by}) `;
+    if (canControl()) { const b = document.createElement('button'); b.textContent = '✕'; b.setAttribute('aria-label', 'Прибрати'); b.onclick = () => out({ type: 'queue_remove', index: i }); li.append(b); }
+    return li;
+  }));
+  $('qnext').hidden = !canControl();
+}
+$('qadd').onclick = () => {
+  const v = $('qurl').value.trim();
+  if (!/^https?:\/\//i.test(v)) return say('Посилання має починатися з http або https.');
+  out({ type: 'queue_add', url: v }); $('qurl').value = '';
+};
+$('qnext').onclick = () => out({ type: 'queue_next' });
+ 
+// Голос: окремі аудіо-з’єднання між кожною парою учасників у голосі; пропонує з’єднання учасник із меншим номером.
+// Вони не залежать від відеотрансляції: збій чи зупинка відео голос не перериває.
+const peerNames = new Map(), vlinks = new Map(), vpeers = new Set();
+const vsend = (to, data) => { if (ws?.readyState === 1) out({ type: 'signal', to, data: { voice: true, ...data } }); };
+function renderVoice() { $('voiceInfo').textContent = inVoice ? 'У голосі: Ви' + [...vpeers].map((id) => ', ' + (peerNames.get(id) ?? id)).join('') : ''; }
+async function voiceOn() {
+  if (!voiceOk) return say('Голос доступний у тарифах Plus і Pro.');
+  try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, ...($('micSel').value && { deviceId: { exact: $('micSel').value } }) } }); listDevices().catch(() => {}); }
+  catch { return say('Немає доступу до мікрофона.'); }
+  inVoice = true; $('voice').textContent = 'Вийти з голосу'; $('mute').hidden = false; $('mute').textContent = 'Вимкнути мікрофон';
+  roster.filter((id) => id !== me).forEach((id) => vsend(id, { join: true }));
+  renderVoice();
+}
+function voiceOff() {
+  if (!inVoice) return;
+  inVoice = false;
+  [...vlinks.keys()].forEach((id) => vsend(id, { leave: true }));
+  vlinks.forEach((l) => l.pc.close()); vlinks.clear(); vpeers.clear();
+  mic?.getTracks().forEach((t) => t.stop()); mic = null; $('voiceBox').replaceChildren();
+  $('voice').textContent = 'Увімкнути голос'; $('mute').hidden = true; renderVoice();
+}
+function voiceLink(id) {
+  const pc = new RTCPeerConnection(rtc), l = { pc, ready: false, pending: [] };
+  vlinks.set(id, l);
+  pc.onicecandidate = (e) => e.candidate && vsend(id, { candidate: e.candidate });
+  pc.ontrack = (e) => {
+    let a = document.getElementById('va' + id);
+    if (!a) { a = new Audio(); a.id = 'va' + id; a.autoplay = true; $('voiceBox').append(a); }
+    a.srcObject = e.streams[0];
+  };
+  return l;
+}
+async function voiceOffer(id) {
+  const l = voiceLink(id);
+  mic.getTracks().forEach((t) => l.pc.addTrack(t, mic));
+  await l.pc.setLocalDescription();
+  vsend(id, { description: l.pc.localDescription });
+}
+async function voiceSignal(from, { description, candidate, join, reply, leave }) {
+  if (leave) { vlinks.get(from)?.pc.close(); vlinks.delete(from); vpeers.delete(from); return renderVoice(); }
+  if (!inVoice) return;
+  if (join || reply) {
+    vpeers.add(from); renderVoice();
+    if (join) vsend(from, { reply: true });
+    if (Number(me) < Number(from) && !vlinks.has(from)) await voiceOffer(from);
+    return;
+  }
+  let l = vlinks.get(from);
+  if (!l) { if (description?.type !== 'offer') return; l = voiceLink(from); }
+  if (candidate) return l.ready ? l.pc.addIceCandidate(candidate) : l.pending.push(candidate);
+  await l.pc.setRemoteDescription(description);
+  l.ready = true; l.pending.splice(0).forEach((c) => l.pc.addIceCandidate(c));
+  if (description.type === 'offer') {
+    mic.getTracks().forEach((t) => l.pc.addTrack(t, mic));
+    await l.pc.setLocalDescription();
+    vsend(from, { description: l.pc.localDescription });
+  }
+}
+$('voice').onclick = () => (inVoice ? voiceOff() : voiceOn());
+$('micSel').onchange = () => { if (inVoice) { voiceOff(); voiceOn(); } }; // зміна мікрофона перезапускає голос
+// Назви пристроїв доступні браузеру лише після дозволу на камеру чи мікрофон.
+async function listDevices() {
+  const devs = await navigator.mediaDevices.enumerateDevices();
+  for (const [sel, kind, label] of [['micSel', 'audioinput', 'Мікрофон'], ['camSel', 'videoinput', 'Камера']]) {
+    const cur = $(sel).value;
+    $(sel).replaceChildren(new Option(label + ': типовий', ''), ...devs.filter((d) => d.kind === kind && d.deviceId).map((d) => new Option(d.label || kind, d.deviceId)));
+    $(sel).value = cur;
+  }
+}
+navigator.mediaDevices?.addEventListener?.('devicechange', () => listDevices().catch(() => {}));
+$('mute').onclick = () => {
+  const t = mic?.getAudioTracks()[0];
+  if (t) { t.enabled = !t.enabled; $('mute').textContent = t.enabled ? 'Вимкнути мікрофон' : 'Увімкнути мікрофон'; }
+};
+</script></html>
+ 

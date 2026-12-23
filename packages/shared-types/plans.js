@@ -1,6 +1,6 @@
 // Ліміти тарифів. Ціни навмисно окремо: логіка від них не залежить.
 export const PLANS = {
-  free: { maxPeers: 5, maxHeight: 720, maxFps: 30, voice: false },
+  free: { maxPeers: 5, maxHeight: 2160, maxFps: 60, voice: false },
   plus: { maxPeers: 15, maxHeight: 1080, maxFps: 30, voice: true },
   pro: { maxPeers: 30, maxHeight: 2160, maxFps: 60, voice: true },
 };

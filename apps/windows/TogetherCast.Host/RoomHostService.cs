@@ -33,7 +33,7 @@ public sealed class RoomHostService(HostOptions o)
     }
     sealed record Plan(int MaxPeers, int MaxHeight, int MaxFps, bool Voice);
     // Дзеркало packages/shared-types/plans.js
-    static readonly Dictionary<string, Plan> Plans = new() { ["free"] = new(5, 720, 30, false), ["plus"] = new(15, 1080, 30, true), ["pro"] = new(30, 2160, 60, true) };
+    static readonly Dictionary<string, Plan> Plans = new() { ["free"] = new(5, 2160, 60, false), ["plus"] = new(15, 1080, 30, true), ["pro"] = new(30, 2160, 60, true) };
     sealed record QueueItem(string Url, string By);
     sealed record SyncState(string Url, bool Playing, double Time, double Rate, long At);
     sealed class Room
