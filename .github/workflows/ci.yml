@@ -22,7 +22,7 @@ jobs:
         run: |
           dotnet build apps/windows/TogetherCast.Host -c Release
           PORT=8799 ACCOUNT_SECRET=conformance-secret-123 dotnet apps/windows/TogetherCast.Host/bin/Release/net8.0/TogetherCast.Host.dll &
-          sleep 5
+          for i in $(seq 60); do curl -s -o /dev/null http://127.0.0.1:8799/ && break; sleep 1; done
           ACCOUNT_SECRET=conformance-secret-123 node tests/conformance.mjs ws://127.0.0.1:8799/ws
       - name: Native Messaging host на C#
         run: |
