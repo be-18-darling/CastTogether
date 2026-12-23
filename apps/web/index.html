@@ -77,7 +77,7 @@ function handle(m) {
     for (const id of new Set([...vlinks.keys(), ...vpeers])) if (!m.peers.some((p) => p.id === id)) { vlinks.get(id)?.pc.close(); vlinks.delete(id); vpeers.delete(id); renderVoice(); }
     if (stream) m.peers.forEach((p) => p.id !== me && !pcs.has(p.id) && offerTo(p.id));
   }
-  if (m.type === 'chat') { const d = document.createElement('div'); const who = document.createElement('b'); who.textContent = m.from + ' '; d.append(who, m.text); $('log').append(d); $('log').scrollTop = 1e9; }
+  if (m.type === 'chat') { const d = document.createElement('div'); const who = document.createElement('b'); who.textContent = m.from + ': '; d.append(who, m.text); $('log').append(d); $('log').scrollTop = 1e9; }
   if (m.type === 'sync') apply(m);
   if (m.type === 'queue') { qItems = m.items; renderQueue(qItems); }
   if (m.type === 'kicked') say('Вас вилучили з кімнати.');
