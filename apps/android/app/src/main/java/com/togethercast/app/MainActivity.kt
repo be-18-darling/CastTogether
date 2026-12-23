@@ -42,7 +42,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         if (Build.VERSION.SDK_INT >= 33) notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
         setContent {
-            MaterialTheme(colorScheme = darkColorScheme()) {
+            MaterialTheme(colorScheme = lightColorScheme(primary = Color(0xFF4A5DF9), background = Color.White, surface = Color.White)) {
                 App(vm) {
                     val mpm = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
                     projection.launch(mpm.createScreenCaptureIntent())
@@ -54,10 +54,10 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun App(vm: RoomViewModel, onShare: () -> Unit) {
-    Surface(Modifier.fillMaxSize(), color = Color(0xFF14162B)) {
+    Surface(Modifier.fillMaxSize(), color = Color(0xFFFAFAFA)) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("TogetherCast", style = MaterialTheme.typography.titleLarge)
-            if (vm.status.isNotEmpty()) Text(vm.status, color = Color(0xFFFFC857))
+            if (vm.status.isNotEmpty()) Text(vm.status, color = Color(0xFF4A5DF9))
             if (vm.inRoom) Room(vm, onShare) else Lobby(vm)
         }
     }
@@ -65,15 +65,16 @@ fun App(vm: RoomViewModel, onShare: () -> Unit) {
 
 @Composable
 fun Lobby(vm: RoomViewModel) {
-    var server by rememberSaveable { mutableStateOf("http://10.0.2.2:8787") }
+    var server by rememberSaveable { mutableStateOf("") }
     var name by rememberSaveable { mutableStateOf("") }
     var invite by rememberSaveable { mutableStateOf("") }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedTextField(value = server, onValueChange = { server = it }, label = { Text("Адреса сервера кімнати") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        Text("Щоб приєднатися, вставте повне посилання з ПК. Кімната працює на ПК: дозвольте там локальну мережу й будьте в одній Wi-Fi.")
+        OutlinedTextField(value = server, onValueChange = { server = it }, label = { Text("Адреса ПК, напр. http://192.168.1.5:8787") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(value = name, onValueChange = { name = it.take(32) }, label = { Text("Ваше ім’я") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         Button(onClick = { vm.create(server, name.trim()) }, enabled = name.isNotBlank()) { Text("Створити кімнату") }
-        OutlinedTextField(value = invite, onValueChange = { invite = it }, label = { Text("Запрошення КОД.токен") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        OutlinedButton(onClick = { vm.join(server, name.trim(), invite) }, enabled = name.isNotBlank()) { Text("Приєднатися") }
+        OutlinedTextField(value = invite, onValueChange = { invite = it }, label = { Text("Посилання-запрошення з ПК") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedButton(onClick = { vm.join(if (invite.contains("://")) invite.trim().substringBefore('#') else server, name.trim(), invite) }, enabled = name.isNotBlank()) { Text("Приєднатися") }
     }
 }
 

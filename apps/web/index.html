@@ -18,14 +18,18 @@ aside{position:sticky;top:16px;display:flex;flex-direction:column;height:calc(10
 #queue{margin:0;padding-left:20px;overflow-wrap:anywhere}#link{color:var(--muted);font-size:12px;overflow-wrap:anywhere;flex:1 1 200px}pre{white-space:pre-wrap;color:var(--muted);font-size:12px}
 .theater header,.theater #acct{display:none}.theater .grid{max-width:none;padding:8px;gap:8px}.theater #stage{height:calc(100vh - 16px);max-height:none;aspect-ratio:auto}.theater aside{top:8px;height:calc(100vh - 16px)}
 @media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr);padding:8px}aside{position:static;height:440px}#vol,#time{display:none}.theater #stage{height:auto;aspect-ratio:16/9}}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:12px 0}.modes .card{margin:0}.modes h3{margin:0;font-size:16px}.modes p{margin:4px 0;color:var(--muted);font-size:13px}
+.grid{grid-template-columns:minmax(0,1fr) 300px}.nochat .grid{grid-template-columns:minmax(0,1fr)}.nochat aside{display:none}#chatBtn{min-height:32px;padding:4px 12px}#chat button{padding:8px 12px}#log{min-height:0;font-size:13px}#bar select{background:#0008;color:#fff;min-height:30px;padding:2px 6px}
+@media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}aside{height:280px}#aq{max-width:80px}}
+#bar select{max-width:100px}#stage.yt #shield{display:none}#stage.yt #bar{inset:0 0 auto;padding:8px 10px 32px;background:linear-gradient(#000b,#0000)}#stage.yt.idle #bar{opacity:1;pointer-events:auto}#stage.yt #unmute{top:60px}
 </style>
-<header><h1>TogetherCast</h1><p id="status" role="status"></p></header>
+<header><h1>TogetherCast</h1><p id="status" role="status"></p><button id="chatBtn">💬 Чат</button></header>
 <div id="lobby" class="card"><h2>Дивіться разом</h2><p>Створіть кімнату або увійдіть за запрошенням</p><input id="name" placeholder="Ваше ім’я" maxlength="32"><button class="main" id="create">Створити кімнату</button><hr><input id="invite" placeholder="Запрошення КОД.токен"><button id="join">Приєднатися</button><label><input type="checkbox" id="relay"> Лише TURN (сховати мій IP)</label></div>
 <details id="acct"><summary>Акаунт і тариф</summary><div class="row"><input id="aurl" aria-label="Адреса сервісу акаунтів"><input id="email" type="email" autocomplete="username" placeholder="Email"><input id="pass" type="password" autocomplete="current-password" placeholder="Пароль (від 8 символів)"><button id="login">Увійти</button><button id="reg">Зареєструватися</button><output id="aout"></output></div></details>
 <div id="room" class="grid" hidden><main>
 <div id="stage" tabindex="0"><div id="ytBox" hidden><div id="yt"></div></div><video id="movie" playsinline></video><video id="screen" autoplay playsinline hidden></video><div id="shield"></div>
-<button id="unmute" class="main" hidden>Увімкнути звук</button><div id="bar"><button id="pp" aria-label="Пуск або пауза">⏯</button><button id="snd" aria-label="Звук">🔊</button><input id="vol" type="range" min="0" max="1" step="0.05" value="1" aria-label="Гучність"><span id="live" hidden>LIVE</span><input id="seek" type="range" min="0" step="1" value="0" aria-label="Перемотка"><span id="time"></span><span class="spacer"></span><button id="pip" title="Мініплеєр">⧉</button><button id="theater" title="Театральний режим (T)">▭</button><button id="full" title="На весь екран (F)">⛶</button></div></div>
-<div id="hostTools" class="card"><div class="row"><input id="url" placeholder="YouTube, MP4, WebM або HLS (.m3u8)"><button class="main" id="load">Відкрити відео</button></div><div class="row"><button class="main" id="share">Транслювати екран</button><button id="cam">Камера</button><select id="camSel" aria-label="Камера"><option value="">Камера: типова</option></select><select id="qual" aria-label="Якість"><option value="auto">Якість: авто</option></select><select id="codec" aria-label="Кодек"><option value="auto">Кодек: авто</option><option value="av1">AV1</option><option value="vp9">VP9</option><option value="h264">H.264</option></select></div></div>
+<button id="unmute" class="main" hidden>Увімкнути звук</button><div id="bar"><button id="pp" aria-label="Пуск або пауза">⏯</button><button id="snd" aria-label="Звук">🔊</button><input id="vol" type="range" min="0" max="1" step="0.05" value="1" aria-label="Гучність"><span id="live" hidden>LIVE</span><input id="seek" type="range" min="0" step="1" value="0" aria-label="Перемотка"><span id="time"></span><span class="spacer"></span><select id="vq" aria-label="Якість відео" hidden></select><select id="aq" aria-label="Якість звуку" hidden><option value="64">Звук 64k</option><option value="128" selected>Звук 128k</option><option value="256">Звук 256k</option></select><button id="cc" title="Субтитри">CC</button><input id="subs" type="file" accept=".srt,.vtt" hidden><button id="pip" title="Мініплеєр">⧉</button><button id="theater" title="Театральний режим (T)">▭</button><button id="full" title="На весь екран (F)">⛶</button></div></div>
+<div id="hostTools"><div class="modes"><section class="card"><h3>🎬 Дивитися разом</h3><p>Вставте посилання. Відео в усіх іде синхронно, звук і якість без втрат.</p><div class="row"><input id="url" placeholder="YouTube, MP4, WebM або HLS (.m3u8)"><button class="main" id="load">Відкрити відео</button></div></section><section class="card"><h3>🖥 Транслювати екран</h3><p>Друзі бачать ваш екран наживо. Для звуку оберіть у вікні браузера вкладку або весь екран і ввімкніть «Поділитися звуком».</p><div class="row"><button class="main" id="share">Транслювати екран</button><button id="cam">Камера</button><select id="camSel" aria-label="Камера"><option value="">Камера: типова</option></select><select id="qual" aria-label="Якість"><option value="auto">Якість: авто</option></select><select id="codec" aria-label="Кодек"><option value="auto">Кодек: авто</option><option value="av1">AV1</option><option value="vp9">VP9</option><option value="h264">H.264</option></select></div></section></div></div>
 <div class="card"><div class="row"><button class="main" id="copy">Копіювати запрошення</button><output id="link"></output></div><div class="row"><button id="voice">Увімкнути голос</button><select id="micSel" aria-label="Мікрофон"><option value="">Мікрофон: типовий</option></select><button id="mute" hidden>Вимкнути мікрофон</button><output id="voiceInfo"></output></div><div id="voiceBox" hidden></div></div>
 <details id="queueBox" class="card" open><summary>Черга відео</summary><div class="row"><input id="qurl" placeholder="Посилання на відео"><button id="qadd">Додати</button><button id="qnext">Наступне</button></div><ol id="queue"></ol></details>
 <details class="card"><summary>Статистика трансляції</summary><pre id="stats"></pre></details></main>
@@ -109,7 +113,10 @@ function offerTo(id) {
     pc.getTransceivers().forEach((t) => t.sender.track?.kind === 'video' && t.setCodecPreferences?.([...pick, ...caps.filter((c) => !pick.includes(c))]));
   }
 }
-async function signal(from, { description, candidate, stop, voice, join, reply, leave }) {
+async function signal(from, data) {
+  if ('vq' in data) { const v = pcs.get(from); if (v) v.vq = Number.isInteger(data.vq) && LEVELS[data.vq] ? data.vq : null; return monitor(); }
+  if (data.aq) return setAudio(pcs.get(from), data.aq);
+  const { description, candidate, stop, voice, join, reply, leave } = data;
   if (voice) return voiceSignal(from, { description, candidate, join, reply, leave });
   if (stop) return drop();
   const pc = pcs.get(from) || (from === host ? peer(from) : null);
@@ -117,11 +124,13 @@ async function signal(from, { description, candidate, stop, voice, join, reply, 
   if (candidate) return pc.addIceCandidate(candidate);
   await pc.setRemoteDescription(description);
   if (description.type === 'offer') {
-    await pc.setLocalDescription();
+    const a = await pc.createAnswer();
+    a.sdp = a.sdp.replace(/useinbandfec=1/g, 'useinbandfec=1;stereo=1;maxaveragebitrate=256000');
+    await pc.setLocalDescription(a);
     out({ type: 'signal', to: from, data: { description: pc.localDescription } });
   }
 }
-function drop() { pcs.forEach((pc) => pc.close()); pcs.clear(); engines.clear(); last.clear(); $('screen').srcObject = null; $('screen').hidden = true; }
+function drop() { qKey = ''; pcs.forEach((pc) => pc.close()); pcs.clear(); engines.clear(); last.clear(); $('screen').srcObject = null; $('screen').hidden = true; }
 function stopShare() {
   if (!stream) return;
   stream.getTracks().forEach((t) => t.stop()); stream = null;
@@ -133,7 +142,7 @@ async function beginShare(camera) {
   try {
     stream = camera
       ? await navigator.mediaDevices.getUserMedia({ video: { ...wanted(), ...($('camSel').value && { deviceId: { exact: $('camSel').value } }) } })
-      : await navigator.mediaDevices.getDisplayMedia({ video: wanted(), audio: !noAudio && { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, systemAudio: 'include' });
+      : await navigator.mediaDevices.getDisplayMedia({ video: wanted(), audio: !noAudio && { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, systemAudio: 'include', windowAudio: 'system', surfaceSwitching: 'include', selfBrowserSurface: 'include' });
     if (camera) listDevices().catch(() => {});
   }
   catch (e) {
@@ -141,6 +150,7 @@ async function beginShare(camera) {
     return say('Трансляцію не розпочато: ' + e.name);
   }
   noAudio = false;
+  if (stream.getAudioTracks().length) say('Звук трансляції передається ✓');
   if (!camera && !stream.getAudioTracks().length) say('Трансляція без звуку. Для звуку оберіть вкладку й увімкніть «Поділитися звуком».');
   stream.getVideoTracks()[0].onended = stopShare;
   $('screen').srcObject = stream; $('screen').muted = true; $('screen').hidden = false;
@@ -177,12 +187,12 @@ setInterval(() => !movie.paused && sync(), 3000);
 const script = (src) => new Promise((res, rej) => document.head.append(Object.assign(document.createElement('script'), { src, onload: res, onerror: rej })));
 async function loadSource(u) {
   const id = u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})/)?.[1];
-  hls?.destroy(); hls = null; yt?.pauseVideo?.(); vid.pause(); vid.removeAttribute('src');
+  hls?.destroy(); hls = null; yt?.pauseVideo?.(); vid.pause(); vid.removeAttribute('src'); vid.querySelectorAll('track').forEach((t) => t.remove()); ccOn = false;
   ytOn = !!id; $('ytBox').hidden = !id; vid.hidden = !!id;
   if (id) {
     if (yt) return yt.cueVideoById(id);
     await new Promise((res, rej) => { window.onYouTubeIframeAPIReady = res; script('https://www.youtube.com/iframe_api').catch(rej); });
-    await new Promise((res) => { const p = new YT.Player('yt', { videoId: id, playerVars: { controls: 0, playsinline: 1, rel: 0 }, events: { onReady: () => { yt = p; res(); }, onStateChange: () => sync(), onError: () => say('YouTube не дозволяє вбудувати це відео.') } }); });
+    await new Promise((res) => { const p = new YT.Player('yt', { videoId: id, playerVars: { controls: 1, playsinline: 1, rel: 0 }, events: { onReady: () => { yt = p; res(); }, onStateChange: () => sync(), onError: () => say('YouTube не дозволяє вбудувати це відео.') } }); });
   } else if (/\.m3u8(\?|$)/i.test(u)) {
     await script('https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js');
     if (Hls.isSupported()) { hls = new Hls(); hls.loadSource(u); hls.attachMedia(vid); } else vid.src = u;
@@ -223,11 +233,50 @@ document.addEventListener('keydown', (e) => {
 const clock = (t) => new Date(t * 1000).toISOString().slice(11, 19);
 setInterval(() => {
   const on = live(), d = on ? 0 : movie.duration;
-  $('live').hidden = !on; $('seek').hidden = on || !d; $('seek').disabled = !canControl(); $('pp').disabled = !on && !canControl();
+  qualityMenu(); stage.classList.toggle('yt', ytOn && !on); $('live').hidden = !on; $('aq').hidden = !on; $('cc').hidden = on; $('seek').hidden = on || !d; $('seek').disabled = !canControl(); $('pp').disabled = !on && !canControl();
   $('seek').max = d; if (document.activeElement !== $('seek')) $('seek').value = movie.currentTime;
   $('time').textContent = d ? `${clock(movie.currentTime)} / ${clock(d)}` : '';
   $('snd').textContent = active().muted ? '🔇' : '🔊';
 }, 500);
+async function setAudio(pc, k) {
+  const snd = pc?.getSenders().find((x) => x.track?.kind === 'audio');
+  if (!snd || ![64, 128, 256].includes(Number(k))) return;
+  pc.aq = Number(k);
+  const p = snd.getParameters();
+  if (!p.encodings?.length) p.encodings = [{}];
+  p.encodings[0].maxBitrate = pc.aq * 1000;
+  await snd.setParameters(p);
+}
+$('aq').onchange = (e) => (isHost() ? pcs.forEach((pc) => setAudio(pc, e.target.value)) : out({ type: 'signal', to: host, data: { aq: Number(e.target.value) } }));
+let ccOn = false, qKey = '';
+function qualityMenu() {
+  const mode = live() ? (isHost() ? '' : 'live') : hls?.levels?.length > 1 ? 'hls' : '';
+  $('vq').hidden = !mode;
+  const key = mode + (mode === 'hls' ? url : '');
+  if (!mode || key === qKey) return;
+  qKey = key;
+  const list = mode === 'live' ? names : hls.levels.map((l) => (l.height ? l.height + 'p' : Math.round(l.bitrate / 1000) + 'k'));
+  $('vq').replaceChildren(new Option('Якість: авто', -1), ...list.map((n, i) => new Option(n, i)));
+}
+$('vq').onchange = (e) => {
+  const v = Number(e.target.value);
+  if (live()) out({ type: 'signal', to: host, data: { vq: v < 0 ? null : v } });
+  else if (hls) hls.currentLevel = v;
+};
+$('cc').onclick = () => {
+  if (ytOn) { ccOn = !ccOn; yt?.[ccOn ? 'loadModule' : 'unloadModule']('captions'); }
+  else if (hls?.subtitleTracks.length) { ccOn = !ccOn; hls.subtitleTrack = ccOn ? 0 : -1; hls.subtitleDisplay = ccOn; }
+  else if (vid.textTracks.length && vid.querySelector('track')) { ccOn = !ccOn; vid.textTracks[vid.textTracks.length - 1].mode = ccOn ? 'showing' : 'hidden'; }
+  else return $('subs').click();
+  say(ccOn ? 'Субтитри ввімкнено' : 'Субтитри вимкнено');
+};
+$('subs').onchange = async (e) => {
+  let text = await e.target.files[0]?.text(); if (!text) return;
+  if (!text.startsWith('WEBVTT')) text = 'WEBVTT\n\n' + text.replace(/(\d\d:\d\d:\d\d),(\d{3})/g, '$1.$2');
+  const t = Object.assign(document.createElement('track'), { kind: 'subtitles', src: URL.createObjectURL(new Blob([text], { type: 'text/vtt' })) });
+  vid.append(t); t.track.mode = 'showing'; ccOn = true; e.target.value = '';
+};
+$('chatBtn').onclick = () => document.body.classList.toggle('nochat');
 $('chat').onsubmit = (e) => { e.preventDefault(); const text = $('text').value.trim(); if (text) out({ type: 'chat', text }); $('text').value = ''; };
 $('copy').onclick = () => navigator.clipboard?.writeText($('link').textContent).then(() => say('Запрошення скопійовано.'));
  
@@ -268,8 +317,8 @@ async function monitor() {
     const rtt = (ri?.roundTripTime || 0) * 1000, loss = ri?.fractionLost || 0;
     const auto = $('qual').value === 'auto';
     const cap = Math.min(allowedMax(Math.ceil(srcH * 1.1)), limit);
-    const lv = auto ? eng.update({ loss, rtt }, cap) : Math.min(Number($('qual').value), limit);
-    try { await applyLevel(pc, LEVELS[lv], srcH); } catch { /* параметри доступні після узгодження */ }
+    const lv = pc.vq != null ? Math.min(pc.vq, auto ? limit : Number($('qual').value)) : auto ? eng.update({ loss, rtt }, cap) : Math.min(Number($('qual').value), limit);
+    try { await applyLevel(pc, LEVELS[lv], srcH); await setAudio(pc, pc.aq || Number($('aq').value)); } catch { /* параметри доступні після узгодження */ }
     rows.push(`#${id} ${names[lv]} ${auto ? 'авто' : 'вручну'} | ${o.frameWidth ?? 0}×${o.frameHeight ?? 0} ${Math.round(o.framesPerSecond || 0)} к/с ${kbps} кбіт/с ${codec} | RTT ${Math.round(rtt)} мс, втрати ${(loss * 100).toFixed(1)}% | ${via}`);
   }
   $('stats').textContent = rows.join('\n');
