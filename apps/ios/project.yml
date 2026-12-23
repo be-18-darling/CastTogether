@@ -6,7 +6,7 @@ options:
 packages:
   WebRTC:
     url: https://github.com/stasel/WebRTC.git
-    branch: latest   # для релізу зафіксуйте конкретну версію
+    exactVersion: 159.0.0   # зафіксовано, щоб збірка була відтворюваною
 targets:
   TogetherCast:
     type: application

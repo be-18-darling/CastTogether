@@ -7,7 +7,8 @@ on:
 
 jobs:
   node:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -31,7 +32,11 @@ jobs:
         working-directory: tests/e2e
         run: |
           npm ci
-          for t in e2e e2e-ext e2e-voice e2e-camera e2e-turn; do node $t.mjs; done
+          for t in e2e e2e-ext e2e-voice e2e-camera e2e-turn; do
+            echo "::group::$t"
+            node $t.mjs
+            echo "::endgroup::"
+          done
 
   windows:
     runs-on: windows-latest
@@ -39,7 +44,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: 8.0.x }
-      - run: choco install innosetup -y --no-progress
+      - name: Inno Setup (ставимо лише якщо його немає на runner)
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
       - run: ./installer/build-windows.ps1
         shell: pwsh
       - uses: actions/upload-artifact@v4

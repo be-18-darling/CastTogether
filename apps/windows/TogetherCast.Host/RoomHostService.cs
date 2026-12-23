@@ -1,3 +1,9 @@
+// Файл компілюється й у WPF-проєкт (Desktop), де неявних using для ASP.NET Core та System.IO немає.
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging;
+using System.IO;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Net.WebSockets;

@@ -4,11 +4,9 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { execFileSync } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
-import puppeteer from 'puppeteer-core';
+import puppeteer from 'puppeteer';
 import { createServer } from '../../services/signaling-server/server.js';
 
-process.env.AWS_EXECUTION_ENV ??= 'AWS_Lambda_nodejs20.x';
-const { default: chromium } = await import('@sparticuz/chromium');
 const ip = execFileSync('hostname', ['-I']).toString().trim().split(' ')[0];
 const rule = (dst) => ['OUTPUT', '-p', 'udp', '-d', dst, '-j', 'DROP'];
 const block = () => [ip, '127.0.0.1'].forEach((d) => execFileSync('iptables', ['-I', ...rule(d)]));
@@ -16,7 +14,7 @@ const unblock = () => [ip, '127.0.0.1'].forEach((d) => { try { execFileSync('ipt
 unblock();
 const app = createServer(); app.listen(0, '127.0.0.1'); await once(app, 'listening');
 const base = `http://127.0.0.1:${app.address().port}/`;
-const browser = await puppeteer.launch({ args: [...chromium.args, '--no-sandbox', '--autoplay-policy=no-user-gesture-required', '--disable-features=WebRtcHideLocalIpsWithMdns'], executablePath: process.env.CHROME_PATH || (await chromium.executablePath()), headless: 'shell' });
+const browser = await puppeteer.launch({ args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required', '--disable-features=WebRtcHideLocalIpsWithMdns'], executablePath: process.env.CHROME_PATH || undefined, headless: 'shell' });
 const errors = [], ok = (t) => console.log('✓ ' + t);
 const open = async (name) => {
   const p = await browser.newPage(); p.setDefaultTimeout(30000); p.on('pageerror', (e) => errors.push(e.message));

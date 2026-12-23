@@ -1,16 +1,14 @@
 // Наскрізний тест веб-клієнта у справжньому Chromium: дві вкладки, WebRTC, чат, синхронне відео, керування, черга, зміна хоста.
-// Лише Linux (Chromium з @sparticuz/chromium) або вкажіть CHROME_PATH. Потрібен ffmpeg для тестового відео.
+// Браузер (chrome-headless-shell) встановлює пакет puppeteer під час npm ci; інший можна задати через CHROME_PATH. Потрібен ffmpeg для тестового відео.
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { once } from 'node:events';
 import { execFileSync } from 'node:child_process';
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
-import puppeteer from 'puppeteer-core';
+import puppeteer from 'puppeteer';
 import { createServer } from '../../services/signaling-server/server.js';
 
-process.env.AWS_EXECUTION_ENV ??= 'AWS_Lambda_nodejs20.x';
-const { default: chromium } = await import('@sparticuz/chromium');
 
 const FILE = '/tmp/tc-test.webm';
 if (!existsSync(FILE)) execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'lavfi', '-i', 'testsrc=d=60:s=320x180:r=10', '-c:v', 'libvpx', '-b:v', '150k', '-g', '10', FILE]);
@@ -26,8 +24,8 @@ for (const s of [media, app]) { s.listen(0, '127.0.0.1'); await once(s, 'listeni
 const base = `http://127.0.0.1:${app.address().port}/`, movieUrl = `http://127.0.0.1:${media.address().port}/v.webm`;
 
 const browser = await puppeteer.launch({
-  args: [...chromium.args, '--no-sandbox', '--autoplay-policy=no-user-gesture-required', '--disable-features=WebRtcHideLocalIpsWithMdns'],
-  executablePath: process.env.CHROME_PATH || (await chromium.executablePath()), headless: 'shell',
+  args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required', '--disable-features=WebRtcHideLocalIpsWithMdns'],
+  executablePath: process.env.CHROME_PATH || undefined, headless: 'shell',
 });
 const errors = [];
 const open = async (name) => {

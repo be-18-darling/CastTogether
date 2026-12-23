@@ -2,20 +2,18 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { setTimeout as sleep } from 'node:timers/promises';
-import puppeteer from 'puppeteer-core';
+import puppeteer from 'puppeteer';
 import { createServer } from '../../services/signaling-server/server.js';
 import { createAccountServer } from '../../services/account-service/index.js';
 
-process.env.AWS_EXECUTION_ENV ??= 'AWS_Lambda_nodejs20.x';
-const { default: chromium } = await import('@sparticuz/chromium');
 const secret = 'voice-test-secret-123456', admin = 'voice-admin-token-123';
 const acct = createAccountServer({ secret, adminToken: admin });
 const app = createServer({ accountSecret: secret });
 for (const s of [acct, app]) { s.listen(0, '127.0.0.1'); await once(s, 'listening'); }
 const base = `http://127.0.0.1:${app.address().port}/`, acctBase = `http://127.0.0.1:${acct.address().port}`;
 const browser = await puppeteer.launch({
-  args: [...chromium.args, '--no-sandbox', '--autoplay-policy=no-user-gesture-required', '--disable-features=WebRtcHideLocalIpsWithMdns', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
-  executablePath: process.env.CHROME_PATH || (await chromium.executablePath()), headless: 'shell',
+  args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required', '--disable-features=WebRtcHideLocalIpsWithMdns', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
+  executablePath: process.env.CHROME_PATH || undefined, headless: 'shell',
 });
 const errors = [], ok = (t) => console.log('✓ ' + t);
 const open = async (name) => {

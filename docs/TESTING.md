@@ -1,7 +1,7 @@
 # Тестування
     npm install && npm test                      # 14 автотестів: протокол, акаунти, тарифи, якість, Native host, manifest
     node tests/conformance.mjs ws://127.0.0.1:8787/ws   # той самий набір проти будь-якого сервера (Node або C#)
-    cd tests/e2e && npm install && npm test      # справжній Chromium: дві вкладки (лише Linux; на іншій ОС вкажіть CHROME_PATH). Потрібен ffmpeg.
+    cd tests/e2e && npm install && npm test      # справжній Chromium: дві вкладки (браузер ставиться разом із puppeteer; свій можна задати через CHROME_PATH). Потрібен ffmpeg.
     cd tests/e2e && npm run test:turn            # режим «Лише TURN», троє учасників, справжній coturn (apt install coturn)
     cd tests/e2e && npm run test:ext             # логіка розширення Chrome із заглушками chrome.* (потрібен ffmpeg)
     cd tests/e2e && npm run test:voice           # голосовий чат, штучний мікрофон

@@ -5,11 +5,9 @@ import http from 'node:http';
 import { once } from 'node:events';
 import { execFileSync } from 'node:child_process';
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
-import puppeteer from 'puppeteer-core';
+import puppeteer from 'puppeteer';
 import { createServer } from '../../services/signaling-server/server.js';
 
-process.env.AWS_EXECUTION_ENV ??= 'AWS_Lambda_nodejs20.x';
-const { default: chromium } = await import('@sparticuz/chromium');
 const FILE = '/tmp/tc-test.webm';
 if (!existsSync(FILE)) execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'lavfi', '-i', 'testsrc=d=60:s=320x180:r=10', '-c:v', 'libvpx', '-b:v', '150k', '-g', '10', FILE]);
 const size = statSync(FILE).size;
@@ -38,7 +36,7 @@ const STUB = `
     tabs: { sendMessage: (id, m) => { L.ct.forEach((fn) => fn(m, { id: 'ext' })); return Promise.resolve(); }, onRemoved: { addListener() {} } },
     scripting: { executeScript: async () => [] },
   };`;
-const browser = await puppeteer.launch({ args: [...chromium.args, '--no-sandbox', '--autoplay-policy=no-user-gesture-required', '--disable-features=WebRtcHideLocalIpsWithMdns'], executablePath: process.env.CHROME_PATH || (await chromium.executablePath()), headless: 'shell' });
+const browser = await puppeteer.launch({ args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required', '--disable-features=WebRtcHideLocalIpsWithMdns'], executablePath: process.env.CHROME_PATH || undefined, headless: 'shell' });
 const errors = [], ok = (t) => console.log('✓ ' + t);
 const instance = async (name, query = '') => { // «розширення»: сторінка з відео + фонова служба + скрипт сторінки
   const p = await browser.newPage(); p.setDefaultTimeout(20000);

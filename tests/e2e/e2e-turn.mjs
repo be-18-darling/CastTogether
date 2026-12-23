@@ -4,11 +4,9 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { execFileSync, spawn } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
-import puppeteer from 'puppeteer-core';
+import puppeteer from 'puppeteer';
 import { createServer } from '../../services/signaling-server/server.js';
 
-process.env.AWS_EXECUTION_ENV ??= 'AWS_Lambda_nodejs20.x';
-const { default: chromium } = await import('@sparticuz/chromium');
 const ip = execFileSync('hostname', ['-I']).toString().trim().split(' ')[0];
 let log = '';
 const turn = spawn('turnserver', ['-c', new URL('../../infrastructure/coturn/turnserver.conf', import.meta.url).pathname, '--use-auth-secret', '--static-auth-secret=turn-secret', '--realm=tc.test', `--listening-ip=${ip}`, `--relay-ip=${ip}`,
@@ -18,7 +16,7 @@ await sleep(1500);
 const app = createServer({ stun: `stun:${ip}:3478`, turnUrl: `turn:${ip}:3478`, turnSecret: 'turn-secret' });
 app.listen(0, '127.0.0.1'); await once(app, 'listening');
 const base = `http://127.0.0.1:${app.address().port}/`;
-const browser = await puppeteer.launch({ args: [...chromium.args, '--no-sandbox', '--autoplay-policy=no-user-gesture-required'], executablePath: process.env.CHROME_PATH || (await chromium.executablePath()), headless: 'shell' });
+const browser = await puppeteer.launch({ args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'], executablePath: process.env.CHROME_PATH || undefined, headless: 'shell' });
 const errors = [], ok = (t) => console.log('✓ ' + t);
 const open = async (name) => {
   const p = await browser.newPage(); p.setDefaultTimeout(30000);
