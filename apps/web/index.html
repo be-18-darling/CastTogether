@@ -21,7 +21,7 @@ aside{position:sticky;top:16px;display:flex;flex-direction:column;height:calc(10
 .modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:12px 0}.modes .card{margin:0}.modes h3{margin:0;font-size:16px}.modes p{margin:4px 0;color:var(--muted);font-size:13px}
 .grid{grid-template-columns:minmax(0,1fr) 300px}.nochat .grid{grid-template-columns:minmax(0,1fr)}.nochat aside{display:none}#chatBtn{min-height:32px;padding:4px 12px}#chat button{padding:8px 12px}#log{min-height:0;font-size:13px}#bar select{background:#0008;color:#fff;min-height:30px;padding:2px 6px}
 @media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}aside{height:280px}#aq{max-width:80px}}
-#bar select{max-width:100px}#stage.yt #shield{display:none}#stage.yt #bar{inset:0 0 auto;padding:8px 10px 32px;background:linear-gradient(#000b,#0000)}#stage.yt.idle #bar{opacity:1;pointer-events:auto}#stage.yt #unmute{top:60px}
+#bar select{max-width:100px}#stage.yt #shield{display:none}#stage.yt #ytBox{bottom:48px;height:auto}#stage.yt #bar{height:48px;padding:4px 10px;background:#000}#stage.yt.idle #bar{opacity:1;pointer-events:auto}
 </style>
 <header><h1>TogetherCast</h1><p id="status" role="status"></p><button id="chatBtn">💬 Чат</button></header>
 <div id="lobby" class="card"><h2>Дивіться разом</h2><p>Створіть кімнату або увійдіть за запрошенням</p><input id="name" placeholder="Ваше ім’я" maxlength="32"><button class="main" id="create">Створити кімнату</button><hr><input id="invite" placeholder="Запрошення КОД.токен"><button id="join">Приєднатися</button><label><input type="checkbox" id="relay"> Лише TURN (сховати мій IP)</label></div>
