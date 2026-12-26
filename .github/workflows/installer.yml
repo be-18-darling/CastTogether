@@ -1,7 +1,7 @@
 name: Windows installer
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, TogetherCast_v3]
   workflow_dispatch:
 permissions:
   contents: write
@@ -23,6 +23,13 @@ jobs:
           }
           Get-Verified ([regex]::Match($cmd, 'https://nodejs\.org/[^"]+/node\.exe').Value) ([regex]::Match($cmd, 'findstr /i "([0-9a-f]{64})"').Groups[1].Value) runtime/node.exe
           Get-Verified ([regex]::Match($js, "url: '([^']+)'").Groups[1].Value) ([regex]::Match($js, "sha256: '([0-9a-f]{64})'").Groups[1].Value) runtime/cloudflared.exe
+      - name: Ensure dependencies
+        shell: pwsh
+        run: |
+          if (-not (Test-Path app/node_modules/ws/package.json)) {
+            npm install ws@8.23.4 --prefix app --omit=dev --no-save --no-package-lock
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
       - name: Build installer
         shell: pwsh
         run: |
@@ -37,6 +44,8 @@ jobs:
           if ($p.ExitCode) { throw "Installer exit code $($p.ExitCode)" }
           $dir = "$env:ProgramFiles\TogetherCast"
           & "$dir\runtime\node.exe" -e "import(require('url').pathToFileURL(process.argv[1]).href).catch(e=>{console.error(e);process.exit(1)})" "$dir\app\services\relay\auto.js"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & "$dir\runtime\node.exe" -e "import(require('url').pathToFileURL(process.argv[1]).href).catch(e=>{console.error(e);process.exit(1)})" "$dir\app\apps\launcher\launcher.js"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Publish release
         shell: pwsh
