@@ -1,0 +1,45 @@
+name: Windows installer
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Download Node.js and cloudflared
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $cmd = Get-Content -Raw -Encoding utf8 (Get-ChildItem *.cmd)[0].FullName
+          $js = Get-Content -Raw -Encoding utf8 app/apps/launcher/download.js
+          New-Item -ItemType Directory runtime -Force | Out-Null
+          function Get-Verified($url, $sha, $out) {
+            Invoke-WebRequest $url -OutFile $out
+            if ((Get-FileHash $out).Hash -ne $sha) { throw "SHA-256 mismatch: $out" }
+          }
+          Get-Verified ([regex]::Match($cmd, 'https://nodejs\.org/[^"]+/node\.exe').Value) ([regex]::Match($cmd, 'findstr /i "([0-9a-f]{64})"').Groups[1].Value) runtime/node.exe
+          Get-Verified ([regex]::Match($js, "url: '([^']+)'").Groups[1].Value) ([regex]::Match($js, "sha256: '([0-9a-f]{64})'").Groups[1].Value) runtime/cloudflared.exe
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $find = { Get-ChildItem "C:\Program Files*\Inno Setup *\ISCC.exe" -ErrorAction SilentlyContinue | Select-Object -First 1 }
+          if (-not (& $find)) { choco install innosetup -y --no-progress }
+          & (& $find).FullName "/DVersion=1.0.$env:GITHUB_RUN_NUMBER" installer\setup.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Test silent install
+        shell: pwsh
+        run: |
+          $p = Start-Process dist\TogetherCast-Setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
+          if ($p.ExitCode) { throw "Installer exit code $($p.ExitCode)" }
+          $dir = "$env:ProgramFiles\TogetherCast"
+          & "$dir\runtime\node.exe" -e "import(require('url').pathToFileURL(process.argv[1]).href).catch(e=>{console.error(e);process.exit(1)})" "$dir\app\services\relay\auto.js"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Publish release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v1.0.$env:GITHUB_RUN_NUMBER" dist/TogetherCast-Setup.exe --title "TogetherCast 1.0.$env:GITHUB_RUN_NUMBER" --notes "Windows installer" --target $env:GITHUB_SHA

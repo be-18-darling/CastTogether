@@ -1,7 +1,0 @@
-node_modules/
-bin/
-obj/
-dist/
-accounts.json
-benchmark-result.json
-*.tmp
